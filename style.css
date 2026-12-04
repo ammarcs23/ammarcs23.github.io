@@ -40,7 +40,7 @@ a:hover { color: var(--accent-dark); }
 svg { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.12em; }
 
 .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-main { position: relative; }
+main { position: relative; overflow-x: clip; }
 
 /* Background art */
 .bg-art {
@@ -146,11 +146,12 @@ body.menu-open .icon-btn { border-color: rgba(255,255,255,.6); background: trans
 
 /* Hero */
 .hero {
-  display: flex; align-items: center; gap: 64px;
-  padding-top: 84px; padding-bottom: 84px;
+  display: flex; align-items: center; gap: 44px;
+  padding-top: 76px; padding-bottom: 84px;
 }
+.orbit { --u: 1px; position: relative; flex-shrink: 0; width: calc(440 * var(--u)); height: calc(440 * var(--u)); display: grid; place-items: center; }
 .avatar-wrap {
-  position: relative; flex-shrink: 0; width: 272px; height: 272px;
+  position: relative; flex-shrink: 0; width: calc(240 * var(--u)); height: calc(240 * var(--u));
   animation: float 5s ease-in-out infinite;
   filter: drop-shadow(0 16px 30px rgba(37,87,214,.28));
 }
@@ -167,19 +168,6 @@ body.menu-open .icon-btn { border-color: rgba(255,255,255,.6); background: trans
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 
-.chip {
-  position: absolute; width: 54px; height: 54px; border-radius: 16px;
-  background: var(--card); border: 1px solid var(--line);
-  display: grid; place-items: center;
-  box-shadow: 0 10px 24px rgba(0,0,0,.14);
-  animation: bob 4s ease-in-out infinite;
-}
-.chip svg { width: 28px; height: 28px; color: var(--c); }
-.c1 { top: -8px; right: -26px; }
-.c2 { left: -34px; bottom: 34px; animation-delay: -1s; }
-.c3 { right: -34px; bottom: 0; animation-delay: -2s; }
-.c4 { left: -10px; top: 4px; animation-delay: -3s; }
-@keyframes bob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-9px) rotate(4deg); } }
 
 .status {
   display: inline-flex; align-items: center; gap: 8px;
@@ -413,11 +401,8 @@ footer {
   .nav nav { display: none; }
   .burger { display: flex; }
   .icon-btn { margin-left: 0; margin-right: 4px; }
-  .hero { flex-direction: column; text-align: center; gap: 44px; padding-top: 52px; padding-bottom: 52px; }
-  .avatar-wrap { width: 210px; height: 210px; }
-  .chip { width: 44px; height: 44px; border-radius: 13px; }
-  .chip svg { width: 23px; height: 23px; }
-  .c1 { right: -20px; } .c2 { left: -24px; } .c3 { right: -24px; } .c4 { left: -8px; }
+  .hero { flex-direction: column; text-align: center; gap: 20px; padding-top: 36px; padding-bottom: 44px; }
+  .orbit { --u: .72px; }
   h1 { font-size: 2.4rem; }
   .lead { margin-left: auto; margin-right: auto; }
   .buttons, .social { justify-content: center; }
@@ -432,7 +417,40 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .avatar-wrap, .cursor, .ring, .chip, .blob, .track, .dot { animation: none; }
+  .avatar-wrap, .cursor, .ring, .orb, .oi, .blob, .track, .dot { animation: none; }
 }
 
 #projects .card h3 { padding-right: 44px; }
+
+/* Orbiting tech icons around the photo */
+.orb { position: absolute; inset: 0; animation: orbit-spin 60s linear infinite; }
+.orb.rev, .orb.rev .oi { animation-direction: reverse; }
+.orb::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(2 * var(--r) * var(--u)); height: calc(2 * var(--r) * var(--u));
+  margin: calc(-1 * var(--r) * var(--u)) 0 0 calc(-1 * var(--r) * var(--u));
+  border: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent); border-radius: 50%;
+}
+.orb2 { animation-duration: 80s; }
+.o {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(40 * var(--u)); height: calc(40 * var(--u));
+  margin: calc(-20 * var(--u)) 0 0 calc(-20 * var(--u));
+  transform: rotate(var(--a)) translateX(calc(var(--r) * var(--u)));
+}
+.oi {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  border-radius: calc(12 * var(--u)); background: var(--card); border: 1px solid var(--line);
+  box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  transform: rotate(calc(-1 * var(--a)));
+  animation: orbit-keep 60s linear infinite;
+  transition: border-color .2s;
+}
+.orb2 .oi { animation-duration: 80s; }
+.oi svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); color: var(--c); }
+.oi:hover { border-color: var(--c); }
+.orbit:hover .orb, .orbit:hover .oi { animation-play-state: paused; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes orbit-keep { to { transform: rotate(calc(-1 * var(--a) - 360deg)); } }
+[data-theme="dark"] .oi[style*="181717"], [data-theme="dark"] .oi[style*="1C2430"],
+[data-theme="dark"] .oi[style*="013243"], [data-theme="dark"] .oi[style*="150458"], [data-theme="dark"] .oi[style*="444876"] { --c: #e8edf7 !important; }
